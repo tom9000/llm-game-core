@@ -1,0 +1,109 @@
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Anchor
+.anchor/
+target/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Embedded git repositories
+mpl-bubblegum/
+
+# Test ledger and large files
+test-ledger/
+*.sst
+*.tar.bz2
+*.tar.zst
+*.bin
+genesis.bin
+genesis.tar.bz2
+
+# Keypairs and sensitive files - IMPORTANT: Exclude all keypairs and config files with secrets
+**/*keypair*.json
+**/*authority*.json
+**/*wallet*.json
+*.config.json
+config/**/*.json
+keypairs/**/*.json
+server/config/**/*.json
+
+# Allow essential project configuration files
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.*.json
+!anchor.toml
+!Cargo.toml
+!vite.config.ts
+!tailwind.config.js
+!postcss.config.js
+
+# Allow documentation and example config files
+!**/*example*.json
+!**/*template*.json
+
+# Build artifacts and cache
+dist/
+target/
+.anchor/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+data/*.db
+# Allow checked-in dev database for reproducible local runs
+!server/data/llm-game-dev.db
+
+# Docker and deployment
+deploy-staging.sh
+deploy-local-docker.sh
+
+# Frontend build artifacts  
+frontend/dist/
+frontend/node_modules/
+
+# Server artifacts
+server/dist/
+server/node_modules/
+server/public/
+
+# Deployment scripts with secrets
+**/deploy-*.sh
+
+# Environment and secrets
+.env*
+!.env.example
+.env.turso

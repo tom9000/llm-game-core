@@ -1,0 +1,71 @@
+name: Deploy game_core to Devnet
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_key:
+        description: 'Base64 encoded deploy keypair'
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Setup Rust
+      uses: actions-rs/toolchain@v1
+      with:
+        toolchain: stable
+        target: bpfel-unknown-unknown
+        override: true
+    
+    - name: Install Solana
+      uses: solana-labs/setup-solana@v1
+      with:
+        solana-version: '1.18.26'
+    
+    - name: Install Anchor 0.32.1
+      run: |
+        cargo install --git https://github.com/coral-xyz/anchor avm --locked --force
+        avm install 0.32.1
+        avm use 0.32.1
+    
+    - name: Setup deploy key
+      run: |
+        echo "${{ github.event.inputs.deploy_key }}" | base64 -d > deploy-keypair.json
+        chmod 600 deploy-keypair.json
+    
+    - name: Configure Solana
+      run: |
+        solana config set --url devnet
+        solana config set --keypair deploy-keypair.json
+    
+    - name: Build program
+      run: anchor build -- --locked
+      env:
+        ANCHOR_PROVIDER_URL: https://api.devnet.solana.com
+        ANCHOR_WALLET: deploy-keypair.json
+    
+    - name: Deploy to devnet
+      run: |
+        anchor deploy --program-name game_core --provider.cluster devnet
+        echo "Deployment completed!"
+    
+    - name: Get program ID
+      run: |
+        PROGRAM_ID=$(solana address -k target/deploy/game_core-keypair.json)
+        echo "Program ID: $PROGRAM_ID"
+        echo "PROGRAM_ID=$PROGRAM_ID" >> $GITHUB_ENV
+    
+    - name: Upload deployment info
+      uses: actions/upload-artifact@v4
+      with:
+        name: deployment-info-${{ github.sha }}
+        path: |
+          target/deploy/
+          deploy-keypair.json
+        retention-days: 7 

@@ -1,0 +1,42 @@
+{
+  "name": "metaplex-tree-creator",
+  "version": "1.0.0",
+  "packageManager": "yarn@1.22.22",
+  "description": "Tool for creating and verifying Metaplex Bubblegum merkle trees",
+  "main": "index.js",
+  "scripts": {
+    "create-tree": "node scripts/create-tree.js",
+    "verify-tree": "node scripts/verify-tree.js",
+    "withdraw-treasury": "node run-withdraw-treasury.js",
+    "test:security": "ts-mocha -p ./tsconfig.json -t 200000 tests/security/*.test.ts",
+    "test:devnet": "ts-mocha -p ./tsconfig.json -t 300000 tests/devnet/*.test.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.32.1",
+    "@metaplex-foundation/js": "^0.19.4",
+    "@metaplex-foundation/mpl-bubblegum": "^1.0.1",
+    "@metaplex-foundation/mpl-toolbox": "^0.10.0",
+    "@metaplex-foundation/spl-account-compression": "^0.0.1",
+    "@metaplex-foundation/umi": "^0.8.10",
+    "@metaplex-foundation/umi-bundle-defaults": "^0.8.10",
+    "@project-serum/anchor": "^0.26.0",
+    "@solana/spl-account-compression": "^0.4.1",
+    "@solana/spl-memo": "^0.2.5",
+    "@solana/spl-token": "^0.3.8",
+    "@solana/web3.js": "^1.98.2",
+    "axios": "^1.10.0",
+    "bn.js": "^5.2.2",
+    "borsh": "^2.0.0",
+    "bs58": "^6.0.0"
+  },
+  "devDependencies": {
+    "arlocal": "^1.1.66",
+    "@types/chai": "^4.3.14",
+    "@types/mocha": "^10.0.10",
+    "chai": "^4.4.1",
+    "mocha": "10.2.0",
+    "ts-mocha": "10.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

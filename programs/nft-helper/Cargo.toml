@@ -1,0 +1,21 @@
+[package]
+name = "nft-helper"
+version = "0.1.0"
+description = "LLM Game NFT helper: mint/update compressed NFTs from Arweave metadata"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "nft_helper"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "0.29.0", features = ["init-if-needed"] }
+base64ct = { version = "=1.6.0" }

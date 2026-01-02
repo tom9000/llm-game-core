@@ -1,0 +1,212 @@
+{
+  "version": "0.1.0",
+  "name": "game_core",
+  "instructions": [
+    {
+      "name": "initialize",
+      "accounts": [
+        { "name": "admin", "isMut": true, "isSigner": true },
+        { "name": "operational", "isMut": false, "isSigner": true },
+        {
+          "name": "gameState",
+          "isMut": true,
+          "isSigner": false,
+          "pda": { "seeds": [{ "kind": "const", "type": "string", "value": "game_state" }, { "kind": "arg", "type": "string", "path": "seed" }] }
+        },
+        {
+          "name": "treasury",
+          "isMut": true,
+          "isSigner": false,
+          "pda": { "seeds": [{ "kind": "const", "type": "string", "value": "treasury" }, { "kind": "arg", "type": "string", "path": "seed" }] }
+        },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "seed", "type": "string" },
+        { "name": "minBet", "type": "u64" },
+        { "name": "maxBet", "type": "u64" },
+        { "name": "houseEdgeBps", "type": "u16" }
+      ]
+    },
+    {
+      "name": "createPlay",
+      "accounts": [
+        { "name": "player", "isMut": true, "isSigner": true },
+        { "name": "gameState", "isMut": true, "isSigner": false },
+        {
+          "name": "treasury",
+          "isMut": true,
+          "isSigner": false,
+          "pda": { "seeds": [{ "kind": "const", "type": "string", "value": "treasury" }, { "kind": "account", "type": "publicKey", "path": "gameState.seed" }] }
+        },
+        {
+          "name": "playerAccount",
+          "isMut": true,
+          "isSigner": false,
+          "pda": { "seeds": [{ "kind": "const", "type": "string", "value": "player" }, { "kind": "account", "type": "publicKey", "path": "player" }] }
+        },
+        {
+          "name": "play",
+          "isMut": true,
+          "isSigner": false,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "type": "string", "value": "play" },
+              { "kind": "account", "type": "publicKey", "path": "gameState" },
+              { "kind": "account", "type": "u64", "path": "gameState.totalPlays" }
+            ]
+          }
+        },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "playText", "type": "string" },
+        { "name": "nominalBet", "type": "u64" }
+      ]
+    },
+    {
+      "name": "submitJudgment",
+      "accounts": [
+        { "name": "operational", "isMut": false, "isSigner": true },
+        { "name": "player", "isMut": true, "isSigner": false },
+        { "name": "gameState", "isMut": true, "isSigner": false },
+        {
+          "name": "treasury",
+          "isMut": true,
+          "isSigner": false,
+          "pda": { "seeds": [{ "kind": "const", "type": "string", "value": "treasury" }, { "kind": "account", "type": "publicKey", "path": "gameState.seed" }] }
+        },
+        {
+          "name": "playerAccount",
+          "isMut": true,
+          "isSigner": false,
+          "pda": { "seeds": [{ "kind": "const", "type": "string", "value": "player" }, { "kind": "account", "type": "publicKey", "path": "player" }] }
+        },
+        {
+          "name": "play",
+          "isMut": true,
+          "isSigner": false,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "type": "string", "value": "play" },
+              { "kind": "account", "type": "publicKey", "path": "gameState" },
+              { "kind": "account", "type": "u64", "path": "play.leafIndex" }
+            ]
+          }
+        },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "won", "type": "bool" },
+        { "name": "promptUri", "type": "string" },
+        { "name": "judgmentUri", "type": "string" }
+      ]
+    },
+    {
+      "name": "withdrawTreasury",
+      "accounts": [
+        { "name": "admin", "isMut": true, "isSigner": true },
+        { "name": "gameState", "isMut": true, "isSigner": false },
+        {
+          "name": "treasury",
+          "isMut": true,
+          "isSigner": false,
+          "pda": { "seeds": [{ "kind": "const", "type": "string", "value": "treasury" }, { "kind": "account", "type": "publicKey", "path": "gameState.seed" }] }
+        },
+        { "name": "destination", "isMut": true, "isSigner": false },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "amount", "type": "u64" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "gameState",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "admin", "type": "publicKey" },
+          { "name": "operational", "type": "publicKey" },
+          { "name": "treasury", "type": "publicKey" },
+          { "name": "seed", "type": "string" },
+          { "name": "minBet", "type": "u64" },
+          { "name": "maxBet", "type": "u64" },
+          { "name": "houseEdgeBps", "type": "u16" },
+          { "name": "totalPlays", "type": "u64" },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "treasury",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "lifetimeIn", "type": "u64" },
+          { "name": "lifetimeOut", "type": "u64" },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "playerAccount",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "plays", "type": "u64" },
+          { "name": "wins", "type": "u64" },
+          { "name": "losses", "type": "u64" },
+          { "name": "totalWagered", "type": "u64" },
+          { "name": "totalWon", "type": "u64" },
+          { "name": "totalLost", "type": "u64" },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "play",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "leafIndex", "type": "u64" },
+          { "name": "player", "type": "publicKey" },
+          { "name": "betAmount", "type": "u64" },
+          { "name": "houseEdge", "type": "u64" },
+          { "name": "totalAmount", "type": "u64" },
+          { "name": "status", "type": { "defined": "PlayStatus" } },
+          { "name": "createdAt", "type": "i64" },
+          { "name": "judgedAt", "type": { "option": "i64" } },
+          { "name": "promptUri", "type": { "option": "string" } },
+          { "name": "judgmentUri", "type": { "option": "string" } },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    }
+  ],
+  "types": [
+    {
+      "name": "PlayStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Pending" },
+          { "name": "Win" },
+          { "name": "Loss" }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "InvalidAuthority", "msg": "Invalid authority" },
+    { "code": 6001, "name": "InvalidBetAmount", "msg": "Invalid bet amount" },
+    { "code": 6002, "name": "InvalidPlayTextLength", "msg": "Invalid play text length" },
+    { "code": 6003, "name": "ArithmeticOverflow", "msg": "Arithmetic overflow" },
+    { "code": 6004, "name": "AlreadyJudged", "msg": "Play already judged" },
+    { "code": 6005, "name": "InsufficientTreasury", "msg": "Insufficient treasury funds" }
+  ],
+  "metadata": {
+    "address": "AoQqLbaDRBsV9ULq1xwScgadUmsNfncNtjLk3PvfGts7"
+  }
+}

@@ -1,0 +1,140 @@
+name: Build and Test Solana Program
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Install Rust
+      run: |
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+        source $HOME/.cargo/env
+        echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+    
+    - name: Install Solana
+      run: |
+        echo "Installing Solana using direct binary download..."
+        
+        # Download Solana binary directly to avoid installer script issues
+        SOLANA_VERSION="1.18.26"
+        SOLANA_ARCH="x86_64-unknown-linux-gnu"
+        
+        # Create directory for Solana
+        mkdir -p $HOME/.local/share/solana/install/active_release
+        
+        # Download and extract Solana binary
+        curl -L https://github.com/solana-labs/solana/releases/download/v${SOLANA_VERSION}/solana-release-${SOLANA_ARCH}.tar.bz2 -o solana.tar.bz2
+        echo "Download completed, extracting..."
+        
+        # Extract to the parent directory (not bin subdirectory)
+        tar -xjf solana.tar.bz2 -C $HOME/.local/share/solana/install/active_release --strip-components=1
+        echo "Extraction completed"
+        
+        # List contents to verify
+        ls -la $HOME/.local/share/solana/install/active_release/
+        ls -la $HOME/.local/share/solana/install/active_release/bin/
+        
+        # Make sure solana binary is executable
+        chmod +x $HOME/.local/share/solana/install/active_release/bin/solana
+        
+        # Set up PATH
+        export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+        echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+        
+        # Verify installation
+        echo "Testing solana command..."
+        $HOME/.local/share/solana/install/active_release/bin/solana --version
+        echo "Solana installation completed successfully"
+    
+    - name: Install Anchor
+      run: |
+        source $HOME/.cargo/env
+        export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+        cargo install --git https://github.com/coral-xyz/anchor avm --locked --force
+        avm install 0.30.1
+        avm use 0.30.1
+        export PATH="$HOME/.avm/bin:$PATH"
+        echo "$HOME/.avm/bin" >> $GITHUB_PATH
+    
+    - name: Show environment info
+      run: |
+        source $HOME/.cargo/env
+        export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+        export PATH="$HOME/.avm/bin:$PATH"
+        echo "Rust version:"
+        rustc --version
+        echo "Cargo version:"
+        cargo --version
+        echo "Solana version:"
+        solana --version
+        echo "Anchor version:"
+        anchor --version
+        echo "Available targets:"
+        rustup target list --installed
+    
+    - name: Cache dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target/
+        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-cargo-
+    
+    - name: Build program
+      run: |
+        source $HOME/.cargo/env
+        export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+        export PATH="$HOME/.avm/bin:$PATH"
+        echo "Starting Anchor build..."
+        
+        # Build without the nightly-only feature flag
+        anchor build
+        echo "Build completed successfully!"
+      env:
+        ANCHOR_PROVIDER_URL: https://api.devnet.solana.com
+    
+    - name: Verify build artifacts
+      run: |
+        echo "Checking build artifacts..."
+        ls -la target/deploy/
+        echo "Program binary size:"
+        wc -c target/deploy/llm_game.so
+        echo "IDL file:"
+        ls -la target/idl/
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: program-build-${{ github.sha }}
+        path: |
+          target/deploy/
+          target/idl/
+        retention-days: 30
+    
+    - name: Generate IDL
+      run: |
+        source $HOME/.cargo/env
+        export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+        export PATH="$HOME/.avm/bin:$PATH"
+        echo "Generating IDL..."
+        anchor idl parse --file target/idl/llm_game.json
+        echo "IDL generated successfully"
+    
+    - name: Upload IDL
+      uses: actions/upload-artifact@v4
+      with:
+        name: program-idl-${{ github.sha }}
+        path: target/idl/
+        retention-days: 30 
